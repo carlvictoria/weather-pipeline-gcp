@@ -1,0 +1,28 @@
+# cloudbuild.yaml
+# Cloud Build reads this automatically when triggered by a push to the repo.
+# It redeploys the Cloud Function with the latest code from main.py / requirements.txt.
+
+steps:
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'functions'
+      - 'deploy'
+      - 'fetch-weather-to-bq'
+      - '--gen2'
+      - '--runtime=python312'
+      - '--region=us-central1'
+      - '--source=.'
+      - '--entry-point=fetch_and_load'
+      - '--trigger-http'
+      - '--no-allow-unauthenticated'
+      - '--memory=512Mi'
+      - '--set-env-vars=PROJECT_ID=${PROJECT_ID},BUCKET_NAME=${_BUCKET_NAME},DATASET_ID=weather_analytics,TABLE_ID=hourly_weather'
+
+# Substitution variables. _BUCKET_NAME is set in the trigger config (Step 3 below)
+# since bucket names include the project ID and can't be hardcoded in a shared file.
+substitutions:
+  _BUCKET_NAME: 'big-query-practice-502508-weather-staging'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
